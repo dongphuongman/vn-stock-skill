@@ -202,21 +202,6 @@ gian**. Khuyến nghị không kiểm chứng được thì không phải khuy�
 
 ---
 
-## Ghi công
-
-Repo này chỉ là lớp đóng gói. Công sức thật thuộc về:
-
-- **[vnstock](https://github.com/thinh-vu/vnstock)** — Thịnh Vũ. Thư viện dữ
-  liệu gốc, MIT.
-- **[vnstock-mcp-server](https://github.com/MaoBui2907/vnstock-mcp-server)** —
-  Mao Bui. MCP wrapper không chính thức, MIT.
-- **[vnstock-agent-guide](https://github.com/vnstock-hq/vnstock-agent-guide)** —
-  tài liệu tham chiếu API cho AI agent.
-
-Dữ liệu đến từ public API của **VCI (Vietcap)**, **TCBS**, **SSI**.
-
----
-
 ## ⚠️ Miễn trừ trách nhiệm
 
 Công cụ này phục vụ **nghiên cứu và phân tích**, không phải tư vấn đầu tư.
