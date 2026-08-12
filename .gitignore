@@ -12,3 +12,4 @@ __pycache__/
 
 # Build/output artifacts (do not commit generated skill trees)
 mnt/
+*.tar.gz
