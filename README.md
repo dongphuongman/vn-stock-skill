@@ -48,34 +48,82 @@ Các script trong repo này đã ghim sẵn.
 
 ---
 
-## Cài nhanh
+## Cài đặt
 
-### Máy thường (Linux/macOS)
+Skill là lớp mỏng gọi thư viện `vnstock` trong một **venv riêng**. Vì vậy cài
+đặt luôn gồm 2 phần: **(A) backend** (venv + `vnstock-mcp-server`, ghim
+`vnstock==3.2.6`) và **(B) skill** cho agent bạn dùng. Backend cài **một lần**,
+cả Hermes lẫn OpenClaw dùng chung.
+
+### Bước A — Backend (bắt buộc, làm trước)
+
+Cần **Python 3.12+**.
 
 ```bash
-git clone https://github.com/<user>/vn-stock-skill.git
+git clone https://github.com/dongphuongman/vn-stock-skill.git
 cd vn-stock-skill
 ./scripts/setup-vn-stock.sh
 ```
 
-Rồi cài skill:
+Script tạo venv tại `~/.vn-stock-mcp/venv`, cài server, **ghim `vnstock==3.2.6`**,
+rồi tự test lấy dữ liệu FPT thật. Đổi vị trí venv bằng biến `VN_STOCK_VENV`.
+
+> Cài trong container Hermes (Coolify/Docker) thì **bỏ qua** script này — dùng
+> `setup-in-docker.sh` ở bước B (nó tạo venv tại `/opt/data/vn-stock/venv` cho
+> đúng volume được mount).
+
+---
+
+### Bước B1 — Cài cho **Hermes Agent**
+
+**Máy thường / cùng host với backend:**
 
 ```bash
-# Hermes
 hermes skills install ./skills/hermes/vn-stock
-
-# OpenClaw
-cp -r ./skills/openclaw/vn-stock ~/.openclaw/skills/
+hermes skills list | grep vn-stock          # xác nhận
+hermes -z '/vn-stock giá FPT hôm nay'       # thử
 ```
 
-### Docker / Coolify
+**Trong container (Coolify / Docker) — chạy trên host:**
 
 ```bash
 HERMES_CONTAINER=<tên-container> ./scripts/setup-in-docker.sh
 ```
 
-Xem [docs/coolify.md](docs/coolify.md) cho phần persistence — **quan trọng**,
-cài sai chỗ là mất khi redeploy.
+Script tự: tạo venv tại `/opt/data/vn-stock/venv`, cài + ghim vnstock, kiểm tra
+`import vnstock.explorer.tcbs`, copy và `hermes skills install` skill, rồi test
+lấy dữ liệu. Lấy tên container bằng `docker ps --format '{{.Names}}'`.
+
+- Persistence rất quan trọng — cài sai chỗ là mất khi redeploy. Xem
+  [docs/coolify.md](docs/coolify.md).
+- Nếu egress bị chặn (lỗi 403 / connection), mở các host trong
+  [docs/troubleshooting.md](docs/troubleshooting.md).
+
+**Không có terminal?** Hermes tự cài qua chat — xem
+[docs/install-via-chat.md](docs/install-via-chat.md).
+
+---
+
+### Bước B2 — Cài cho **OpenClaw**
+
+OpenClaw dùng chung backend ở Bước A (venv `~/.vn-stock-mcp/venv`). Chỉ cần copy
+skill vào thư mục skills của OpenClaw:
+
+```bash
+mkdir -p ~/.openclaw/skills
+cp -r ./skills/openclaw/vn-stock ~/.openclaw/skills/
+```
+
+Khởi động lại (hoặc reload) OpenClaw để nạp skill. Bản OpenClaw khai sẵn quyền
+trong frontmatter `SKILL.md`:
+
+- `permissions: [network, exec]` — cần chạy Python và gọi mạng ra ngoài.
+- `allowedHosts` — chỉ 6 host dữ liệu (Vietcap, SSI, TCBS, Vietstock, SJC,
+  Vietcombank). **Lần gọi dữ liệu đầu tiên OpenClaw sẽ hỏi duyệt các host này —
+  cứ duyệt.** Skill không bao giờ yêu cầu API key hay khóa bí mật.
+- `cacheStrategy: ttl-60s` — cache 60 giây, giá trong phiên vẫn đủ mới.
+
+Thử: hỏi *"giá FPT hôm nay"* hoặc *"P/E của VNM"* trong OpenClaw.
 
 ---
 
